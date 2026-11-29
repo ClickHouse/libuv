@@ -889,6 +889,14 @@ int uv__iou_fs_close(uv_loop_t* loop, uv_fs_t* req) {
   struct uv__iou* iou;
   int kv;
 
+#if defined(USE_MUSL)
+  /* ClickHouse: a descriptor closed by the kernel directly would keep its generation in
+   * musl, so the stale descriptor would refer to the next file that reuses the kernel
+   * descriptor (see uv__kernel_fd). Close with the libc function in the thread pool. */
+  if (uv__kernel_fd(req->file) != req->file)
+    return 0;
+#endif
+
   kv = uv__kernel_version();
   /* Work around a poorly understood bug in older kernels where closing a file
    * descriptor pointing to /foo/bar results in ETXTBSY errors when trying to
