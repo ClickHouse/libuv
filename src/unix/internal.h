@@ -40,7 +40,7 @@
  * the descriptor is not open. */
 #if defined(USE_MUSL)
 int __musl_fd_to_kernel(int fd);
-int __musl_fd_from_kernel(int kernel_fd);
+int __musl_new_fd_from_kernel(int kernel_fd);
 #define uv__kernel_fd(fd) __musl_fd_to_kernel(fd)
 #else
 #define uv__kernel_fd(fd) (fd)

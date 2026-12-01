@@ -1289,9 +1289,13 @@ static void uv__poll_io_uring(uv_loop_t* loop, struct uv__iou* iou) {
         break;
 #if defined(USE_MUSL)
       case UV_FS_OPEN:
-        /* The kernel returns a kernel descriptor, see uv__kernel_fd. */
-        if (req->result >= 0)
-          req->result = __musl_fd_from_kernel(req->result);
+        /* The kernel returns a new kernel descriptor, see uv__kernel_fd. If it is too
+         * large to have a descriptor of the program, libc closes it and sets errno. */
+        if (req->result >= 0) {
+          req->result = __musl_new_fd_from_kernel(req->result);
+          if (req->result < 0)
+            req->result = UV__ERR(errno);
+        }
         break;
 #endif
       default:  /* Squelch -Wswitch warnings. */
